@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}
+{% block content %}<div class="btns no-print" style="margin-bottom:14px"><a class="btn" href="{% url 'reports' %}">← Reports</a><button class="btn main-btn" type="button" data-print>Save as PDF</button></div><article class="paper"><h1>{{ title }}</h1><p class="muted">Created on {{ now|date:"j F Y, H:i" }}. Dummy data only.</p>
+<section><dl class="facts">{% for label, value in totals %}<dt>{{ label }}</dt><dd><b>{{ value }}</b></dd>{% endfor %}</dl></section>
+<section style="overflow-x:auto"><table><thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></section></article>{% endblock %}

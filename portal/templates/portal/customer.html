@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ c.name }}</h1><p class="intro">{{ c.country }}{% if is_usa %} &nbsp;<span class="badge {{ overall_tone }}">{{ overall }}</span>{% endif %}</p></div>
+  <div class="btns">
+    {% if user.can_edit and is_usa %}<form method="post" action="{% url 'run_checks' c.pk %}">{% csrf_token %}<button class="btn main-btn">Run all checks</button></form>{% endif %}
+    {% if is_usa %}<a class="btn" href="{% url 'report_customer' %}?customer={{ c.pk }}">Compliance report</a>{% endif %}
+    {% if user.can_edit %}<a class="btn" href="{% url 'customer_edit' c.pk %}">Edit</a>{% endif %}
+    {% if user.is_admin_role %}<a class="btn danger" href="{% url 'customer_remove' c.pk %}">Remove</a>{% endif %}
+  </div>
+</div>
+{% if is_usa %}
+<section class="panel"><h2>Compliance checks</h2>
+  <div style="overflow-x:auto"><table><thead><tr><th>Check</th><th>Status</th><th>Reference</th><th>Filed on</th><th>Note</th><th>Last checked</th>{% if user.can_edit %}<th></th>{% endif %}</tr></thead><tbody>
+  {% for r in checks %}<tr><td>{{ r.label }}{% if not r.core %} <span class="muted">(extra)</span>{% endif %}</td><td><span class="badge {{ r.tone }}">{{ r.status }}</span></td><td>{{ r.check.reference|default:"–" }}</td><td>{{ r.check.filed_on|date:"j M Y"|default:"–" }}</td><td>{{ r.check.note|default:"–" }}</td><td>{{ r.check.checked_at|date:"j M Y, H:i"|default:"–" }}</td>
+    {% if user.can_edit %}<td><form method="post" action="{% url 'run_checks' c.pk %}">{% csrf_token %}<input type="hidden" name="kind" value="{{ r.kind }}"><button class="btn small">Check</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>{% endif %}
+<div class="grid2">
+  <section class="panel"><h2>Company</h2><dl class="facts"><dt>FRN</dt><dd>{{ c.frn|default:"–" }}</dd><dt>Contact</dt><dd>{{ c.contact_name|default:"–" }}</dd><dt>E-mail</dt><dd>{{ c.contact_email|default:"–" }}</dd><dt>Phone</dt><dd>{{ c.contact_phone|default:"–" }}</dd><dt>Website</dt><dd>{{ c.website|default:"–" }}</dd><dt>Last traffic</dt><dd>{{ c.last_traffic|date:"j M Y"|default:"–" }}</dd></dl></section>
+  <section class="panel"><h2>Money</h2><dl class="facts"><dt>USA revenue (30 days)</dt><dd>${{ c.usa_revenue|floatformat:"2g" }}</dd><dt>They owe us</dt><dd>${{ c.receivable|floatformat:"2g" }}</dd><dt>We owe them</dt><dd>${{ c.payable|floatformat:"2g" }}</dd></dl>
+    {% if revenue %}<h2 style="margin-top:18px">Revenue per month ($)</h2>{% include "portal/cols.html" with data=revenue %}{% endif %}</section>
+  <section class="panel"><h2>Call risk</h2><dl class="facts"><dt>Honeypot calls</dt><dd><a href="{% url 'honeypot' %}">{{ calls }}</a>, {{ risky_calls }} high or critical</dd><dt>Risky media IPs</dt><dd><a href="{% url 'media_ip' %}?customer={{ c.name|urlencode }}">{{ media_ips }}</a></dd><dt>Trouble tickets</dt><dd><a href="{% url 'tickets' %}?customer={{ c.name|urlencode }}">{{ ticket_count }}</a></dd>
+    {% if stir.a is not None %}<dt>STIR/SHAKEN, 7 days</dt><dd>A {{ stir.a|floatformat:"0g" }}, B {{ stir.b|floatformat:"0g" }}, C {{ stir.c|floatformat:"0g" }}, not signed {{ stir.none|floatformat:"0g" }}</dd>{% endif %}
+    {% if report %}<dt>Reputation</dt><dd><a href="{% url 'reputation_detail' c.pk %}"><span class="badge {{ report_tone }}">{{ report.rating }} risk</span></a> score {{ report.score }} of 100</dd>{% endif %}</dl></section>
+  <section class="panel"><h2>FUSF forms</h2>{% for f in fusf %}<p>{{ f.year }} <span class="badge {% if f.done %}good{% else %}warn{% endif %}">{% if f.done %}Done{% else %}Pending{% endif %}</span> {{ f.pending_reason }} <a href="{% url 'fusf_edit' c.pk f.year %}">Open</a></p>{% empty %}<p class="muted">No forms yet.</p>{% endfor %}
+    <h2 style="margin-top:18px">Tracebacks</h2>{% for t in tracebacks %}<p>{{ t.received_on|date:"j M Y" }}, {{ t.subject }} ({{ t.reference }}) <span class="badge {% if t.answered %}good{% else %}bad{% endif %}">{% if t.answered %}Answered{% else %}Not answered{% endif %}</span></p>{% empty %}<p class="muted">No tracebacks.</p>{% endfor %}</section>
+</div>
+<section class="panel" id="documents"><h2>KYC and documents</h2>
+  {% if documents %}<table><thead><tr><th>Title</th><th>Type</th><th>Uploaded by</th><th>Date</th><th></th></tr></thead><tbody>{% for d in documents %}<tr><td>{{ d.title }}</td><td>{{ d.get_kind_display }}</td><td>{{ d.uploaded_by.display_name|default:"–" }}</td><td>{{ d.uploaded_at|date:"j M Y" }}</td><td><a href="{% url 'download' 'document' d.pk %}">Download</a></td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No documents yet.</p>{% endif %}
+  {% if user.can_edit %}<form class="inline-form" method="post" enctype="multipart/form-data" action="{% url 'document_add' c.pk %}">{% csrf_token %}{% for f in document_form %}<label>{{ f.label }}{{ f }}</label>{% endfor %}<button class="btn">Upload</button></form><p class="muted" style="margin-top:8px">PDF, PNG or JPG, up to 5 MB.</p>{% endif %}
+</section>
+{% if is_usa %}<section class="panel"><h2>Status history</h2>{% if history %}<table><thead><tr><th>Date</th><th>Check</th><th>Before</th><th>After</th><th>By</th></tr></thead><tbody>{% for x in history %}<tr><td>{{ x.h.changed_at|date:"j M Y, H:i" }}</td><td>{{ x.h.get_kind_display }}</td><td><span class="badge {{ x.old }}">{{ x.h.get_old_status_display }}</span></td><td><span class="badge {{ x.new }}">{{ x.h.get_new_status_display }}</span></td><td>{{ x.h.changed_by.display_name|default:"Automatic" }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No changes yet.</p>{% endif %}</section>{% endif %}
+{% endblock %}

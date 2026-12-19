@@ -1,0 +1,40 @@
+from django.urls import path, re_path
+
+from .models import CORE_KINDS
+from .views import customers, risk, support
+
+urlpatterns = [
+    path("", customers.dashboard, name="dashboard"),
+    path("customers/", customers.live_usa, name="live_usa"),
+    path("customers/international/", customers.international, name="international"),
+    path("customers/add/", customers.customer_add, name="customer_add"),
+    path("customers/import/", customers.customer_import, name="customer_import"),
+    path("customers/removed/", customers.removed_customers, name="removed_customers"),
+    path("customers/<int:pk>/", customers.customer_detail, name="customer"),
+    path("customers/<int:pk>/edit/", customers.customer_edit, name="customer_edit"),
+    path("customers/<int:pk>/remove/", customers.customer_remove, name="customer_remove"),
+    path("customers/<int:pk>/check/", customers.run_checks, name="run_checks"),
+    path("customers/<int:pk>/documents/", customers.document_add, name="document_add"),
+    re_path(r"^files/(?P<kind>document|fusf)/(?P<pk>\d+)/$", customers.download, name="download"),
+    *[path(f"checks/{k.value}/", customers.check_page, {"kind": k.value}, name=f"check_{k.value}") for k in CORE_KINDS],
+    path("checks/run-all/", customers.recheck_all, name="recheck_all"),
+    path("fusf/", customers.fusf, name="fusf"),
+    path("fusf/<int:pk>/<int:year>/", customers.fusf_edit, name="fusf_edit"),
+    path("sip-shield/", risk.sip_shield, name="sip_shield"),
+    path("honeypot/", risk.honeypot, name="honeypot"),
+    path("honeypot/analytics/", risk.honeypot_analytics, name="honeypot_analytics"),
+    path("honeypot/audio/<int:pk>/", risk.honeypot_audio, name="honeypot_audio"),
+    path("bad-ani/", risk.bad_ani, name="bad_ani"),
+    path("media-ip/", risk.media_ip, name="media_ip"),
+    path("stir-shaken/", risk.stir_shaken, name="stir_shaken"),
+    path("trouble-tickets/", support.tickets, name="tickets"),
+    path("reputation/", support.reputation, name="reputation"),
+    path("reputation/<int:pk>/", support.reputation_detail, name="reputation_detail"),
+    path("reports/", support.reports, name="reports"),
+    path("reports/customer/", support.report_customer, name="report_customer"),
+    re_path(r"^reports/(?P<kind>revenue|rmd)/$", support.report_table, name="report_table"),
+    path("activity/", support.activity, name="activity"),
+    path("data-updates/", support.updates, name="updates"),
+    path("notifications/", support.notifications, name="notifications"),
+    path("disclaimer/", support.disclaimer, name="disclaimer"),
+]

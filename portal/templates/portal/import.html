@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}
+{% block content %}<a class="back" href="{% url 'live_usa' %}">← Back</a>
+<div class="head"><div><h1>Import customers</h1><p class="intro">Upload a CSV file. You will see a preview first, and nothing is saved until you confirm.</p></div></div>
+<form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}<p>Columns: <b>name</b> (required), country, contact_name, contact_email, contact_phone, website, frn, usa_revenue. An example file is in the <b>sample_data</b> folder.</p>
+<input type="file" name="file" accept=".csv" aria-label="CSV file"> <button class="btn">Show preview</button>{% if error %}<p class="err" style="margin:10px 0 0">{{ error }}</p>{% endif %}</form>
+{% if rows %}<div class="cards"><div class="card good"><b>{{ good }}</b><span>Ready to import</span></div><div class="card bad"><b>{{ problems }}</b><span>With problems, will be skipped</span></div></div>
+<div class="table-wrap"><table><thead><tr><th>Line</th><th>Name</th><th>Country</th><th>FRN</th><th class="num">USA revenue</th><th>Result</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.line }}</td><td>{{ r.data.name|default:"–" }}</td><td>{{ r.data.country }}</td><td>{{ r.data.frn|default:"–" }}</td><td class="num">{{ r.data.usa_revenue }}</td><td>{% if r.errors %}{% for e in r.errors %}<div class="err">{{ e }}</div>{% endfor %}{% else %}<span class="badge good">Ready</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if good %}<form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn main-btn" name="confirm" value="1">Import {{ good }} customer{{ good|pluralize }}</button></form>{% endif %}{% endif %}
+{% endblock %}

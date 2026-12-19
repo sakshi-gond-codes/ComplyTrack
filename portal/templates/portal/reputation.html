@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}
+{% block content %}<a class="back no-print" href="{% url 'reputation' %}">← Back</a>
+<div class="head"><div><h1>{{ c.name }}</h1><p class="intro">Reputation report{% if report %}, checked on {{ report.checked_at|date:"j M Y, H:i" }}{% endif %}</p></div>
+<div class="btns no-print"><button class="btn" type="button" data-print>Save as PDF</button><a class="btn" href="{% url 'customer' c.pk %}">Open customer</a>{% if user.can_edit %}<form method="post">{% csrf_token %}<button class="btn main-btn">Check again</button></form>{% endif %}</div></div>
+{% if report %}<div class="cards"><div class="card {{ tone }}"><b>{{ report.rating }}</b><span>Risk</span></div><div class="card"><b>{{ report.score }}</b><span>Score of 100, higher is riskier</span></div></div>
+<section class="panel"><h2>How the score was made</h2><table><thead><tr><th>Topic</th><th>Finding</th><th>Source</th><th class="num">Points</th></tr></thead><tbody>{% for f in findings %}<tr><td>{{ f.topic }}</td><td>{{ f.text }}</td><td>{{ f.source }}</td><td class="num">{{ f.points }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="panel"><h2>Earlier reports</h2>{% for x in reports %}<p>{{ x.r.checked_at|date:"j M Y, H:i" }} <span class="badge {{ x.tone }}">{{ x.r.rating }}</span> score {{ x.r.score }}</p>{% endfor %}</section>
+{% else %}<p class="panel muted">This customer has not been checked yet.</p>{% endif %}{% endblock %}

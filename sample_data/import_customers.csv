@@ -1,0 +1,5 @@
+name,country,contact_name,contact_email,contact_phone,website,frn,usa_revenue
+Mapleglint Voice LLC,United States,Jamie Fox,noc@mapleglint.example,12025550140,https://www.mapleglint.example,0099920001,1250.50
+Starling Quay Telecom,United States,Lee Park,voice@starlingquay.example,13035550162,,0099920002,310
+Fjordlight Tel,Norway,Kari Moe,hello@fjordlight.example,,,,
+Wrong Number Telecom,United States,Sam Reed,not-an-email,,,12345,90

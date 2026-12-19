@@ -1,22 +1,36 @@
-ComplyTrack - START HERE
-========================
+COMPLYTRACK - HOW TO START
 
-You are in the right folder if you can see manage.py, setup.bat,
-start.bat, README.md and requirements.txt next to this file.
+1. Double-click start.bat
+2. Your browser opens http://127.0.0.1:8090
+3. On the sign-in page, click "Admin", then "Sign in"
+4. Keep the black window open while you work. Press Ctrl+C in it to stop.
 
-1. Install Python 3.12 or 3.13 (64-bit) - tick "Add python.exe to PATH"
-2. Install MySQL 8 Server (MySQL Installer for Windows) and remember the root password
-3. Double-click setup.bat   (asks for MySQL details, creates the database, loads demo data)
-4. Double-click start.bat   -> opens http://127.0.0.1:8000/
+On a new computer, double-click setup.bat once before start.bat.
 
-Demo logins:
-  admin    / Admin@12345     (Admin)
-  analyst1 / Analyst@12345   (Compliance Analyst)
-  viewer   / Viewer@12345    (Viewer, read-only)
 
-Other scripts:
-  run_tests.bat   run the automated tests
-  reset_demo.bat  rebuild ONLY the demo records (asks for confirmation)
+DEMO ACCOUNTS
+  admin     Admin@12345      can do everything
+  analyst   Analyst@12345    can run checks, upload files and edit customers
+  viewer    Viewer@12345     can only read
 
-Full guide: README.md        Interview notes: docs\INTERVIEW_GUIDE_HINGLISH.md
-All data in this project is fictional. This is not legal advice.
+
+WHAT IS WHERE
+  Dashboard        what needs work today
+  Customers        live USA customers and international customers
+  FCC compliance   FCC 499, RMD, FRN, Registry (IPR) and FUSF forms
+  Call risk        SIP Shield, Honeypot, Bad ANI, Media IP, STIR/SHAKEN
+  Support          trouble tickets and reputation
+  More             reports, activity, data updates, disclaimer
+
+
+TRY THIS
+  1. Open Live USA Customers and click "Not compliant".
+  2. Open a customer and press "Run all checks".
+  3. Open Trouble Tickets, then the Matching tab.
+  4. Open Reports, open a report and choose "Save as PDF".
+
+
+LOAD FRESH DUMMY DATA (this deletes the portal data first)
+  .\venv\Scripts\python.exe manage.py seed_demo --reset
+
+All data is made up.

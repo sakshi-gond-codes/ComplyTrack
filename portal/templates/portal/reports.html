@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}
+{% block content %}<div class="head"><div><h1>Reports</h1><p class="intro">Open a report, then choose “Save as PDF”.</p></div></div>
+<section class="panel"><h2>Customer Compliance Report</h2><p class="muted">Checks, FUSF forms, risk and history for one customer.</p><form class="inline-form" action="{% url 'report_customer' %}"><label>Customer<select name="customer">{% for c in customers %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></label><button class="btn main-btn">Open report</button></form></section>
+<div class="grid2">
+<section class="panel"><h2>USA Revenue Report</h2><p class="muted">Revenue and balances for every live customer.</p><a class="btn" href="{% url 'report_table' 'revenue' %}">Open report</a></section>
+<section class="panel"><h2>Weekly RMD Report</h2><p class="muted">RMD status for every live customer, with problems first.</p><a class="btn" href="{% url 'report_table' 'rmd' %}">Open report</a></section>
+<section class="panel"><h2>Honeypot Analytics</h2><p class="muted">Harmful calls, carriers and red flags for 30 days.</p><a class="btn" href="{% url 'honeypot_analytics' %}">Open report</a></section>
+<section class="panel"><h2>Trouble Ticket Analytics</h2><p class="muted">Complaints compared with vendor tickets.</p><a class="btn" href="{% url 'tickets' %}?tab=analytics">Open report</a></section>
+</div>{% endblock %}

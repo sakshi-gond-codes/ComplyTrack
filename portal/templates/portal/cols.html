@@ -1,0 +1,2 @@
+<div class="cols">{% for d in data %}<div title="{{ d.day|date:"j M Y" }}: {{ d.value }}">{% if d.value and data|length < 16 %}{{ d.value|floatformat:"0g" }}{% endif %}<i style="height:{{ d.height }}%"></i></div>{% endfor %}</div>
+<div class="ends"><span>{{ data.0.day|date:"j M Y" }}</span><span>{% with last=data|last %}{{ last.day|date:"j M Y" }}{% endwith %}</span></div>

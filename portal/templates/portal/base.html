@@ -1,0 +1,36 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | ComplyTrack</title>
+<link rel="icon" href="{% static 'portal/icon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'portal/app.css' %}">
+<script src="{% static 'portal/app.js' %}" defer></script>
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'portal/icon.svg' %}" alt="">ComplyTrack</a>
+  <div class="brand-sub">Demo with dummy data</div>
+  <nav aria-label="Main menu">
+  {% for group, items in menu %}{% if group %}<div class="side-label">{{ group }}</div>{% endif %}
+    {% for name, label in items %}<a class="item{% if name == menu_key|default:current %} on{% endif %}" href="{% url name %}"{% if name == menu_key|default:current %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="{% static 'portal/icons.svg' %}#{{ name }}"></use></svg>{{ label }}</a>
+    {% endfor %}{% endfor %}
+  </nav>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="btn menu-btn" type="button">Menu</button>
+    <span class="push"></span>
+    <a href="{% url 'notifications' %}">Notifications{% if unread %} <span class="count">{{ unread }}</span>{% endif %}</a>
+    <span class="who"><i aria-hidden="true">{{ user.first_name|first }}{{ user.last_name|first }}</i><span>{{ user.display_name }}<span class="role">{{ user.get_role_display }}</span></span></span>
+    {% if user.is_admin_role and user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn small">Sign out</button></form>
+  </header>
+  <main class="content">
+    {% for message in messages %}<div class="msg {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

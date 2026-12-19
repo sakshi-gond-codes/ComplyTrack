@@ -1,0 +1,27 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<div class="head"><div><h1>Dashboard</h1><p class="intro">A quick look at your live USA customers and what needs work today.</p></div></div>
+<div class="dash">
+  <section class="panel"><h2>Your {{ total }} live customers</h2>
+    <div class="board">{% for c, name, tone in board %}<a class="{{ tone }}" href="{% url 'customer' c.pk %}" title="{{ c.name }}: {{ c.overall|lower }}" aria-label="{{ c.name }}: {{ c.overall|lower }}">{{ name }}</a>{% endfor %}</div>
+    <div class="legend"><a href="{% url 'live_usa' %}?overall=Not+compliant"><span class="dot bad"></span>{{ bad }} not compliant</a><a href="{% url 'live_usa' %}?overall=Needs+review"><span class="dot board-warn"></span>{{ review }} need a review</a><a href="{% url 'live_usa' %}?overall=Fully+compliant"><span class="dot board-good"></span>{{ good }} fully compliant</a></div>
+  </section>
+  <section class="panel"><h2>Needs attention</h2>
+    <div class="todo">{% for number, text, link, tone in todo %}<a href="{{ link }}"><b class="{{ tone }}">{{ number }}</b><span>{{ text }}</span></a>{% empty %}<p class="muted">Nothing needs attention.</p>{% endfor %}</div>
+  </section>
+</div>
+<div class="grid2">
+  <section class="panel"><h2>FCC checks</h2>
+    {% for c in checks %}<div class="check-line"><a href="{{ c.url }}">{{ c.label }}</a>
+      <div class="split" title="{{ c.ok }} valid, {{ c.attention }} need attention, {{ c.missing }} not found"><span class="good" style="width:{{ c.ok_pct }}%"></span><span class="warn" style="width:{{ c.attention_pct }}%"></span><span class="bad" style="width:{{ c.missing_pct }}%"></span></div>
+      <span class="muted">{{ c.ok }} of {{ total }} valid</span></div>{% endfor %}
+  </section>
+  <section class="panel"><h2>High and critical risk calls, last 14 days</h2>{% include "portal/cols.html" with data=trend %}</section>
+</div>
+<section class="panel"><h2>Customers to fix first</h2>
+  <table><thead><tr><th>Customer</th><th>Compliance</th><th>Problems</th><th class="num">USA revenue</th></tr></thead><tbody>
+  {% for p in problem %}<tr><td><a href="{% url 'customer' p.c.pk %}">{{ p.c.name }}</a></td><td><span class="badge {{ p.tone }}">{{ p.c.overall }}</span></td>
+    <td>{% for label, status, tone in p.checks %}{% if tone != "good" %}<span class="badge {{ tone }}">{{ label }}: {{ status|lower }}</span> {% endif %}{% endfor %}</td><td class="num">${{ p.c.usa_revenue|floatformat:"2g" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">Every customer is fully compliant.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% block content %}{% if back %}<a class="back no-print" href="{{ back }}">← Back</a>{% endif %}
+<div class="head"><div><h1>{{ title }}</h1><p class="intro">{{ intro }}</p></div><button class="btn no-print" type="button" data-print>Save as PDF</button></div>
+{% include "portal/tabs.html" %}
+<div class="cards">{% for label, value, tone in numbers %}<div class="card {{ tone }}"><b>{{ value }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+<section class="panel"><h2>{{ trend_title }}</h2>{% include "portal/cols.html" with data=trend %}</section>
+<div class="grid2">
+{% if compare %}<section class="panel"><h2>Issues compared</h2><p><span class="dot ours"></span>Customer complaints &nbsp; <span class="dot theirs"></span>Vendor tickets</p>{% for x in compare %}<div class="pair"><span>{{ x.label }}</span><i style="width:{{ x.ours_w }}%"></i><span class="v">{{ x.ours }}</span><span></span><i class="theirs" style="width:{{ x.theirs_w }}%"></i><span class="v">{{ x.theirs }}</span></div>{% endfor %}</section>{% endif %}
+{% for heading, items in charts %}<section class="panel"><h2>{{ heading }}</h2><div class="bars">{% for b in items %}<div class="bar"><span>{{ b.label }}</span><span><i class="{{ b.tone }}" style="width:{{ b.width }}%"></i></span><span>{{ b.value }}</span></div>{% empty %}<p class="muted">No data.</p>{% endfor %}</div></section>{% endfor %}
+</div><p class="muted">{{ note }}</p>{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}{% load portal_tags %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ title }}</h1><p class="intro">{{ intro }}</p></div>
+  <div class="btns">
+    {% if recheck %}<form method="post" action="{% url 'recheck_all' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn main-btn">Check all customers</button></form>{% endif %}
+    {% for label, link in actions %}<a class="btn" href="{{ link }}">{{ label }}</a>{% endfor %}
+    <a class="btn" href="{{ export_link }}">Download CSV</a>
+  </div>
+</div>
+{% include "portal/tabs.html" %}
+{% if cards %}<div class="cards{% if cards|length > 6 %} many{% endif %}">{% for c in cards %}
+  {% if c.params %}<a class="card {{ c.tone }}{% if c.active %} on{% endif %}" href="{{ c.link }}"><b>{{ c.text }}</b><span>{{ c.label }}</span></a>
+  {% else %}<div class="card {{ c.tone }}"><b>{{ c.text }}</b><span>{{ c.label }}</span></div>{% endif %}{% endfor %}</div>{% endif %}
+{% if month %}<details class="panel"><summary>{{ month_title }}</summary>{% include "portal/cols.html" with data=month %}</details>{% endif %}
+<form class="filters" method="get">
+  {% for key, value in keep.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  <label>Search<input type="search" name="q" value="{{ query }}" placeholder="Type and press Enter"></label>
+  {% for f in filters %}<label>{{ f.label }}<select name="{{ f.key }}"><option value="">All</option>{% for v in f.values %}<option{% if v == f.chosen %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>{% endfor %}
+  {% if date_key %}<label>From<input type="date" name="from" value="{{ day_from }}"></label><label>To<input type="date" name="to" value="{{ day_to }}"></label>{% endif %}
+  {% if filtered %}<a class="btn" href="{{ clear }}">Clear filters</a>{% endif %}
+</form>
+<div class="table-wrap"><table>
+  <thead><tr>{% for h in heads %}<th{% if h.kind == "num" or h.kind == "money" %} class="num"{% endif %}>{% if h.kind == "audio" %}{{ h.label }}{% else %}<a href="{{ h.link }}">{{ h.label }} {{ h.arrow }}</a>{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in table %}<tr{% if row.detail or row.url %} class="click"{% endif %}{% if row.detail %} data-detail="{{ row.detail|as_json }}"{% elif row.url %} data-url="{{ row.url }}"{% endif %}>
+    {% for c in row.cells %}<td class="{% if c.kind == "num" or c.kind == "money" %}num{% elif forloop.first or c.kind == "badge" %}nowrap{% endif %}">
+      {% if c.kind == "badge" or c.kind == "rating" %}<span class="badge {{ c.tone }}">{{ c.text }}</span>
+      {% elif c.kind == "audio" %}{% if c.raw %}<audio controls preload="none" src="{% url 'honeypot_audio' c.raw %}"></audio>{% else %}<span class="muted">No audio</span>{% endif %}
+      {% elif forloop.first and row.url %}<a href="{{ row.url }}">{{ c.text }}</a>
+      {% elif forloop.first and row.detail %}<button class="link-btn" type="button">{{ c.text }}</button>
+      {% else %}{{ c.text }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ heads|length }}" class="empty">Nothing matches these filters. <a href="{{ clear }}">Show everything</a></td></tr>{% endfor %}
+  </tbody></table></div>
+<div class="foot"><span>{% if page.paginator.count %}{{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }}{% endif %}</span>
+  {% if page.paginator.num_pages > 1 %}<span class="btns">{% if page.has_previous %}<a class="btn small" href="{{ page_link }}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn small" href="{{ page_link }}page={{ page.next_page_number }}">Next</a>{% endif %}</span>{% endif %}</div>
+<dialog id="details" aria-label="Details"><h2>Details</h2><dl class="facts"></dl><button class="btn" type="button" data-close>Close</button></dialog>
+{% endblock %}

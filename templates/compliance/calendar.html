@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div><h1 class="h4 mb-1">Deadline calendar</h1>
+        <p class="text-secondary small mb-0">{{ month_total }} activit{{ month_total|pluralize:"y,ies" }} due in {{ month_start|date:"F Y" }}. Click an item to open it.</p></div>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary btn-sm" href="?year={{ prev.year }}&month={{ prev.month }}&{{ filter_query }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-outline-secondary btn-sm" href="?{{ filter_query }}">Today</a>
+        <a class="btn btn-outline-secondary btn-sm" href="?year={{ next.year }}&month={{ next.month }}&{{ filter_query }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+    </div>
+</div>
+
+<div class="card ct-card mb-3"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="year" value="{{ month_start.year }}"><input type="hidden" name="month" value="{{ month_start.month }}">
+        <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-1">Company</label>{{ form.company }}</div>
+        <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-1">Analyst</label>{{ form.assigned_to }}</div>
+        <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-1">Category</label>{{ form.category }}</div>
+        <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-1">Status</label>{{ form.status }}</div>
+        <div class="col-12 col-lg-2 d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+            <a class="btn btn-outline-secondary" href="?year={{ month_start.year }}&month={{ month_start.month }}" title="Clear"><i class="bi bi-x-lg"></i></a></div>
+    </form>
+</div></div>
+
+<div class="ct-legend small mb-2">
+    <span><i class="ct-dot ct-dot-overdue"></i>Overdue</span><span><i class="ct-dot ct-dot-due_today"></i>Due today</span>
+    <span><i class="ct-dot ct-dot-upcoming"></i>Next 7 days</span><span><i class="ct-dot ct-dot-on_track"></i>Later</span>
+    <span><i class="ct-dot ct-dot-completed"></i>Completed</span><span><i class="ct-dot ct-dot-expired"></i>Expired</span>
+    <span class="ms-2"><i class="bi bi-flag-fill text-danger"></i> left border = priority</span>
+</div>
+
+<div class="card ct-card">
+    <div class="ct-calendar">
+        <div class="ct-cal-head">{% for d in weekdays %}<div>{{ d }}</div>{% endfor %}</div>
+        {% for week in weeks %}
+        <div class="ct-cal-week">
+            {% for day in week %}
+            <div class="ct-cal-day {% if not day.in_month %}ct-cal-out{% endif %} {% if day.is_today %}ct-cal-today{% endif %}">
+                <div class="ct-cal-date"><span class="d-lg-none small text-secondary me-1">{{ day.date|date:"D" }}</span>{{ day.date|date:"j" }}</div>
+                {% for activity in day.activities %}
+                <a class="ct-cal-item ct-state-{{ activity.deadline_state }} ct-pri-{{ activity.priority }}" href="{{ activity.get_absolute_url }}"
+                   title="{{ activity.title }} - {{ activity.company.name }} ({{ activity.get_status_display }}, {{ activity.get_priority_display }})">
+                    <span class="fw-medium">{{ activity.title }}</span><span class="d-block text-truncate">{{ activity.company.name }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

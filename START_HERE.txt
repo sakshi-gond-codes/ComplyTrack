@@ -1,0 +1,22 @@
+ComplyTrack - START HERE
+========================
+
+You are in the right folder if you can see manage.py, setup.bat,
+start.bat, README.md and requirements.txt next to this file.
+
+1. Install Python 3.12 or 3.13 (64-bit) - tick "Add python.exe to PATH"
+2. Install MySQL 8 Server (MySQL Installer for Windows) and remember the root password
+3. Double-click setup.bat   (asks for MySQL details, creates the database, loads demo data)
+4. Double-click start.bat   -> opens http://127.0.0.1:8000/
+
+Demo logins:
+  admin    / Admin@12345     (Admin)
+  analyst1 / Analyst@12345   (Compliance Analyst)
+  viewer   / Viewer@12345    (Viewer, read-only)
+
+Other scripts:
+  run_tests.bat   run the automated tests
+  reset_demo.bat  rebuild ONLY the demo records (asks for confirmation)
+
+Full guide: README.md        Interview notes: docs\INTERVIEW_GUIDE_HINGLISH.md
+All data in this project is fictional. This is not legal advice.

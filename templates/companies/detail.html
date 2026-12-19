@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'companies:list' %}">Companies</a></li>
+    <li class="breadcrumb-item active text-truncate" aria-current="page">{{ company.name }}</li>
+</ol></nav>
+
+<div class="ct-page-head">
+    <div>
+        <h1 class="h4 mb-1">{{ company.name }}</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center small">
+            <span class="badge rounded-pill text-bg-{{ company.status_badge }}">{{ company.get_status_display }}</span>
+            <span class="text-secondary"><i class="bi bi-hash"></i>{{ company.registration_number }}</span>
+            <span class="text-secondary"><i class="bi bi-briefcase me-1"></i>{{ company.get_industry_display }}</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_edit %}<a class="btn btn-outline-primary btn-sm" href="{% url 'compliance:document_upload' %}?company={{ company.pk }}"><i class="bi bi-paperclip me-1"></i>Upload document</a>{% endif %}
+        {% if is_admin_user %}
+        <a class="btn btn-primary btn-sm" href="{% url 'compliance:activity_create' %}?company={{ company.pk }}"><i class="bi bi-plus-lg me-1"></i>Assign activity</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'companies:edit' company.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'companies:delete' company.pk %}"><i class="bi bi-trash me-1"></i>Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card ct-card ct-mini"><span>Total activities</span><strong>{{ stats.total }}</strong></div></div>
+    <div class="col-6 col-md-3"><div class="card ct-card ct-mini"><span>Open</span><strong>{{ stats.open }}</strong></div></div>
+    <div class="col-6 col-md-3"><div class="card ct-card ct-mini"><span>Overdue</span><strong class="{% if stats.overdue %}text-danger{% endif %}">{{ stats.overdue }}</strong></div></div>
+    <div class="col-6 col-md-3"><div class="card ct-card ct-mini"><span>Completed</span><strong class="text-success">{{ stats.completed }}</strong></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card ct-card mb-3">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0">Company details</h2></div>
+            <dl class="ct-meta mb-0">
+                <dt>Country</dt><dd>{{ company.country }}</dd>
+                <dt>State / region</dt><dd>{{ company.state|default:"—" }}</dd>
+                <dt>Contact person</dt><dd>{{ company.contact_person|default:"—" }}</dd>
+                <dt>Email</dt><dd class="text-break">{{ company.email|default:"—" }}</dd>
+                <dt>Phone</dt><dd>{{ company.phone|default:"—" }}</dd>
+                <dt>Assigned analyst</dt><dd>{{ company.assigned_analyst|default:"Not assigned" }}</dd>
+                <dt>Created</dt><dd>{{ company.created_at|date:"d M Y" }}{% if company.created_by %} by {{ company.created_by }}{% endif %}</dd>
+                <dt>Updated</dt><dd>{{ company.updated_at|date:"d M Y, H:i" }}</dd>
+            </dl>
+        </div>
+        <div class="card ct-card">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-clock-history me-1"></i>Recent history</h2></div>
+            <div class="card-body">{% include "includes/history.html" with show_object=True %}</div>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="card ct-card mb-3">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-list-check me-1"></i>Compliance activities</h2>
+                <a class="small" href="{% url 'compliance:activity_list' %}?company={{ company.pk }}">Filter in list</a></div>
+            {% include "includes/activity_table.html" with hide_company=True empty_title="No activities assigned yet" %}
+        </div>
+        <div class="card ct-card">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-folder2-open me-1"></i>Documents</h2></div>
+            {% include "includes/document_table.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}

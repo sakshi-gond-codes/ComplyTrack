@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}{% include "includes/error_body.html" with code="404" color="primary" icon="bi-search" heading="Page not found" reason="The page or record may have been deleted, or you may not have access to it." %}{% endblock %}
+{% block auth_content %}<div class="container py-5">{% include "includes/error_body.html" with code="404" color="primary" icon="bi-search" heading="Page not found" reason="The page may have been moved or deleted." %}</div>{% endblock %}

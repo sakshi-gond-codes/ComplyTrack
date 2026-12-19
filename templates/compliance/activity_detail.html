@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'compliance:activity_list' %}">Activities</a></li>
+    <li class="breadcrumb-item"><a href="{{ activity.company.get_absolute_url }}">{{ activity.company.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ activity.title }}</li>
+</ol></nav>
+
+<div class="ct-page-head">
+    <div>
+        <h1 class="h4 mb-1">{{ activity.title }}</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            {% include "includes/activity_badges.html" %}
+            {% include "includes/deadline_badge.html" %}
+            {% include "includes/priority_badge.html" %}
+            {% if activity.is_recurring %}<span class="badge text-bg-light border"><i class="bi bi-arrow-repeat me-1"></i>{{ activity.get_frequency_display }}</span>{% endif %}
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_update %}<a class="btn btn-outline-primary btn-sm" href="{% url 'compliance:document_upload' %}?activity={{ activity.pk }}"><i class="bi bi-paperclip me-1"></i>Upload document</a>{% endif %}
+        {% if is_admin_user %}
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'compliance:activity_edit' activity.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'compliance:activity_delete' activity.pk %}"><i class="bi bi-trash me-1"></i>Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if missing_documents and not activity.is_closed %}
+<div class="alert alert-warning small d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i>
+    <div><strong>Required documents missing:</strong> {{ missing_documents|join:", " }}. Upload them before completing this activity.</div></div>
+{% elif missing_documents %}
+<div class="alert alert-warning small d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i>
+    <div>Completed without these required documents: {{ missing_documents|join:", " }}.</div></div>
+{% endif %}
+
+{% if activity.is_closed and activity.is_recurring %}
+<div class="alert {% if next_occurrence %}alert-success{% else %}alert-info{% endif %} small d-flex flex-wrap align-items-center gap-2">
+    <i class="bi bi-arrow-repeat"></i>
+    {% if next_occurrence %}
+        <span>Next occurrence already created: <a href="{{ next_occurrence.get_absolute_url }}">due {{ next_occurrence.due_date|date:"d M Y" }}</a>.</span>
+    {% else %}
+        <span>This is a {{ activity.get_frequency_display|lower }} activity. The next one would be due on <strong>{{ activity.next_due_date|date:"d M Y" }}</strong>.</span>
+        {% if can_update %}
+        <form method="post" action="{% url 'compliance:activity_create_next' activity.pk %}" class="ms-auto">{% csrf_token %}
+            <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-plus-lg me-1"></i>Create next occurrence</button>
+        </form>
+        {% endif %}
+    {% endif %}
+</div>
+{% endif %}
+{% if activity.previous_occurrence %}
+<p class="small text-secondary"><i class="bi bi-link-45deg"></i> Created from <a href="{{ activity.previous_occurrence.get_absolute_url }}">previous occurrence due {{ activity.previous_occurrence.due_date|date:"d M Y" }}</a>.</p>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card ct-card mb-3">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0">Activity details</h2></div>
+            <dl class="ct-meta ct-meta-2 mb-0">
+                <dt>Company</dt><dd><a href="{{ activity.company.get_absolute_url }}">{{ activity.company.name }}</a> <span class="text-secondary small">({{ activity.company.registration_number }})</span></dd>
+                <dt>Category</dt><dd>{{ activity.activity_type.get_category_display }}</dd>
+                <dt>Assigned to</dt><dd>{{ activity.assigned_to|default:"Not assigned" }}</dd>
+                <dt>Start date</dt><dd>{{ activity.start_date|date:"d M Y" }}</dd>
+                <dt>Due date</dt><dd class="fw-semibold">{{ activity.due_date|date:"d M Y" }}</dd>
+                <dt>Completion date</dt><dd>{{ activity.completion_date|date:"d M Y"|default:"—" }}</dd>
+                <dt>Reminder</dt><dd>{{ activity.get_reminder_status_display }} <span class="text-secondary small">({{ activity.reminder_days }} days before due{% if activity.reminder_sent_at %}; sent {{ activity.reminder_sent_at|date:"d M Y" }}{% endif %})</span></dd>
+                <dt>Required documents</dt><dd>{{ activity.activity_type.required_document_labels|join:", "|default:"None" }}</dd>
+                <dt>Created</dt><dd>{{ activity.created_at|date:"d M Y, H:i" }}{% if activity.created_by %} by {{ activity.created_by }}{% endif %}</dd>
+                <dt>Updated</dt><dd>{{ activity.updated_at|date:"d M Y, H:i" }}</dd>
+                {% if activity.notes %}<dt>Summary notes</dt><dd>{{ activity.notes|linebreaksbr }}</dd>{% endif %}
+            </dl>
+        </div>
+
+        <div class="card ct-card mb-3" id="notes">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-chat-left-text me-1"></i>Notes</h2><span class="small text-secondary">{{ notes|length }}</span></div>
+            <div class="card-body">
+                {% if note_form %}
+                <form method="post" action="{% url 'compliance:activity_add_note' activity.pk %}" class="mb-3">{% csrf_token %}
+                    {{ note_form.text }}
+                    <button class="btn btn-sm btn-primary mt-2" type="submit"><i class="bi bi-plus-lg me-1"></i>Add note</button>
+                </form>
+                {% endif %}
+                {% for note in notes %}
+                <div class="ct-note">
+                    <div class="small text-secondary mb-1"><i class="bi bi-person-circle me-1"></i>{{ note.author|default:"Deleted user" }} &middot; {{ note.created_at|date:"d M Y, H:i" }}</div>
+                    <div>{{ note.text|linebreaksbr }}</div>
+                </div>
+                {% empty %}
+                {% include "includes/empty_state.html" with icon="bi-chat" title="No notes yet" %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card ct-card" id="documents">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-paperclip me-1"></i>Supporting documents</h2></div>
+            {% include "includes/document_table.html" %}
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        {% if progress_form %}
+        <div class="card ct-card mb-3 border-primary-subtle">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-arrow-repeat me-1"></i>Update progress</h2></div>
+            <div class="card-body">
+                <form method="post" action="{% url 'compliance:activity_progress' activity.pk %}" novalidate>
+                    {% csrf_token %}
+                    {% for field in progress_form %}{% include "includes/form_field.html" %}{% endfor %}
+                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2 me-1"></i>Save progress</button>
+                </form>
+            </div>
+        </div>
+        {% elif is_viewer_user %}
+        <div class="alert alert-secondary small"><i class="bi bi-eye me-1"></i>You have read-only access.</div>
+        {% endif %}
+        <div class="card ct-card">
+            <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-clock-history me-1"></i>Activity history</h2></div>
+            <div class="card-body">{% include "includes/history.html" %}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

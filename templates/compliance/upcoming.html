@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Deadlines{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div><h1 class="h4 mb-1">Upcoming deadlines</h1><p class="text-secondary small mb-0">Open activities grouped by urgency.</p></div>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label class="small text-secondary text-nowrap" for="days">Look ahead</label>
+        <select class="form-select form-select-sm" name="days" id="days" onchange="this.form.submit()">
+            <option value="7" {% if days == 7 %}selected{% endif %}>7 days</option>
+            <option value="14" {% if days == 14 %}selected{% endif %}>14 days</option>
+            <option value="30" {% if days == 30 %}selected{% endif %}>30 days</option>
+            <option value="60" {% if days == 60 %}selected{% endif %}>60 days</option>
+            <option value="90" {% if days == 90 %}selected{% endif %}>90 days</option>
+        </select>
+    </form>
+</div>
+{% for title, color, activities in groups %}
+<div class="card ct-card mb-3 border-{{ color }}-subtle">
+    <div class="card-header ct-card-head"><h2 class="h6 mb-0"><span class="badge text-bg-{{ color }} me-2">{{ activities|length }}</span>{{ title }}</h2></div>
+    {% include "includes/activity_table.html" with empty_title="Nothing in this group" %}
+</div>
+{% endfor %}
+{% endblock %}

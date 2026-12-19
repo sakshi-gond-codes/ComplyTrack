@@ -1,0 +1,5 @@
+company_registration_number,activity_type,assigned_to_username,start_date,due_date,priority,status,completion_date,frequency,notes
+REG-XX-0000,Annual Return Filing,analyst1,2026-01-10,2026-02-10,high,not_started,,,unknown company
+REG-IN-2019-0101,Moon Licence,analyst1,2026-01-10,2026-02-10,high,not_started,,,unknown type
+REG-IN-2019-0101,Annual Return Filing,analyst1,2026-03-10,2026-02-10,urgent,completed,,,"due before start, bad priority, no completion date"
+REG-IN-2019-0101,GST Return Filing,ghost_user,10/13/2026,2026-02-10,low,not_started,,,bad date and user

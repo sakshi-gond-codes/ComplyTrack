@@ -1,0 +1,8 @@
+# ComplyTrack - Python 3.12+
+# Django 5.2 LTS supports MySQL 8.0.11 and newer (Django 6.x needs MySQL 8.4+).
+Django>=5.2,<5.3
+# Pure-Python MySQL driver: installs on any Windows/Python version, no compiler needed.
+PyMySQL>=1.1
+cryptography>=42   # needed by PyMySQL for MySQL 8 default authentication (caching_sha2_password)
+openpyxl>=3.1
+# Optional faster C driver (used automatically if installed): pip install mysqlclient

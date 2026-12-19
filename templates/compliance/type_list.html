@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Activity types{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div><h1 class="h4 mb-1">Compliance activity types</h1>
+        <p class="text-secondary small mb-0">Reusable templates with default frequency, reminder days and required documents.</p></div>
+    <a class="btn btn-primary btn-sm" href="{% url 'compliance:type_create' %}"><i class="bi bi-plus-lg me-1"></i>Add type</a>
+</div>
+<div class="card ct-card">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 ct-table">
+        <thead><tr><th>Name</th><th>Category</th><th class="d-none d-md-table-cell">Frequency</th><th class="d-none d-md-table-cell">Reminder</th><th class="d-none d-lg-table-cell">Required documents</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for type in types %}
+            <tr>
+                <td><span class="fw-medium">{{ type.name }}</span>{% if type.description %}<div class="small text-secondary">{{ type.description|truncatechars:80 }}</div>{% endif %}</td>
+                <td class="small">{{ type.get_category_display }}</td>
+                <td class="d-none d-md-table-cell small">{{ type.get_default_frequency_display }}{% if type.default_frequency == 'custom' %} ({{ type.custom_frequency_days }} days){% endif %}</td>
+                <td class="d-none d-md-table-cell small">{{ type.default_reminder_days }} days</td>
+                <td class="d-none d-lg-table-cell small">{{ type.required_document_labels|join:", "|default:"—" }}</td>
+                <td>{% if type.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'compliance:type_edit' type.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'compliance:type_delete' type.pk %}" title="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">{% include "includes/empty_state.html" with icon="bi-tags" title="No activity types yet" %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

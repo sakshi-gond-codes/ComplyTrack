@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Compliance activities{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div>
+        <h1 class="h4 mb-1">Compliance activities</h1>
+        <p class="text-secondary small mb-0">Overdue, due-today and upcoming are calculated automatically from the due date.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if is_admin_user %}
+        <div class="btn-group btn-group-sm">
+            <a class="btn btn-outline-secondary" href="{% url 'core:export_activities' %}?{{ querystring }}&format=csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+            <a class="btn btn-outline-secondary" href="{% url 'core:export_activities' %}?{{ querystring }}&format=xlsx"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'core:import_data' 'activities' %}"><i class="bi bi-upload me-1"></i>Import</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'compliance:activity_create' %}"><i class="bi bi-plus-lg me-1"></i>Assign activity</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ct-quick-filters mb-3">
+    {% url 'compliance:activity_list' as al %}
+    <a class="btn btn-sm {% if not request.GET %}btn-dark{% else %}btn-outline-secondary{% endif %}" href="{{ al }}">All</a>
+    <a class="btn btn-sm {% if request.GET.deadline == 'overdue' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="{{ al }}?deadline=overdue"><i class="bi bi-exclamation-octagon me-1"></i>Overdue</a>
+    <a class="btn btn-sm {% if request.GET.deadline == 'due_today' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="{{ al }}?deadline=due_today"><i class="bi bi-alarm me-1"></i>Due today</a>
+    <a class="btn btn-sm {% if request.GET.deadline == 'upcoming' %}btn-info{% else %}btn-outline-info{% endif %}" href="{{ al }}?deadline=upcoming"><i class="bi bi-calendar-week me-1"></i>Next 7 days</a>
+    <a class="btn btn-sm {% if request.GET.deadline == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}" href="{{ al }}?deadline=completed"><i class="bi bi-check2-circle me-1"></i>Completed</a>
+</div>
+
+<div class="card ct-card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-lg-3"><label class="form-label small text-secondary mb-1">Search</label>{{ form.q }}</div>
+            <div class="col-6 col-md-4 col-lg-3"><label class="form-label small text-secondary mb-1">Company</label>{{ form.company }}</div>
+            <div class="col-6 col-md-4 col-lg-2"><label class="form-label small text-secondary mb-1">Category</label>{{ form.category }}</div>
+            <div class="col-6 col-md-4 col-lg-2"><label class="form-label small text-secondary mb-1">Status</label>{{ form.status }}</div>
+            <div class="col-6 col-md-4 col-lg-2"><label class="form-label small text-secondary mb-1">Priority</label>{{ form.priority }}</div>
+            <div class="col-6 col-md-4 col-lg-3"><label class="form-label small text-secondary mb-1">Assigned to</label>{{ form.assigned_to }}</div>
+            <div class="col-6 col-md-4 col-lg-3"><label class="form-label small text-secondary mb-1">Deadline</label>{{ form.deadline }}</div>
+            <div class="col-6 col-md-4 col-lg-2"><label class="form-label small text-secondary mb-1">Due from</label>{{ form.due_from }}</div>
+            <div class="col-6 col-md-4 col-lg-2"><label class="form-label small text-secondary mb-1">Due to</label>{{ form.due_to }}</div>
+            <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+                {% if filters_active %}<a class="btn btn-outline-secondary" href="{{ al }}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card ct-card">
+    <div class="card-header ct-card-head"><h2 class="h6 mb-0">Activities</h2><span class="small text-secondary">{{ result_count }} result{{ result_count|pluralize }}</span></div>
+    {% if filters_active %}{% include "includes/activity_table.html" with empty_title="No activities match your filters" empty_text="Try clearing some filters." %}{% else %}{% include "includes/activity_table.html" with empty_title="No activities yet" %}{% endif %}
+    {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

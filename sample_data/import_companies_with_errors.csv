@@ -1,0 +1,4 @@
+name,registration_number,industry,country,state,contact_person,email,phone,status,assigned_analyst_username
+Duplicate Of Bluepeak,REG-IN-2019-0101,logistics,India,,,,,active,
+,REG-IN-2024-0299,retail,India,,,not-an-email,,active,
+Unknown Industry Co,REG-IN-2024-0298,space mining,,,,,,sleeping,nobody

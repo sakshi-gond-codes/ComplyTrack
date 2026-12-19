@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div><h1 class="h4 mb-1">Reminders</h1><p class="text-secondary small mb-0">{% if is_analyst_user %}Your assigned work that needs attention.{% else %}Work across all companies that needs attention.{% endif %}</p></div>
+    {% if is_admin_user %}
+    <form method="post" action="{% url 'core:send_reminders' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-envelope me-1"></i>Email reminders now</button></form>
+    {% endif %}
+</div>
+{% for title, color, icon, items, kind in sections %}
+<div class="card ct-card mb-3">
+    <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi {{ icon }} text-{{ color }} me-1"></i>{{ title }}</h2><span class="badge text-bg-{{ color }}">{{ items|length }}</span></div>
+    <ul class="list-group list-group-flush">
+    {% for item in items %}
+        {% if kind == 'activity' %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="min-w-0"><a class="fw-medium text-decoration-none" href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                <div class="small text-secondary">{{ item.company.name }} &middot; {{ item.assigned_to|default:"Unassigned" }} &middot; due {{ item.due_date|date:"d M Y" }}</div></div>
+            <div class="d-flex gap-2">{% include "includes/priority_badge.html" with activity=item %}{% include "includes/deadline_badge.html" with activity=item %}</div>
+        </li>
+        {% else %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="min-w-0"><i class="bi {{ item.icon }} me-1"></i><span class="fw-medium">{{ item.name }}</span>
+                <div class="small text-secondary">{{ item.company.name }} &middot; {{ item.get_document_type_display }}</div></div>
+            <span class="badge text-bg-warning">Expires {{ item.expiry_date|date:"d M Y" }}</span>
+        </li>
+        {% endif %}
+    {% empty %}
+        <li class="list-group-item text-secondary small"><i class="bi bi-check2 me-1 text-success"></i>Nothing here.</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+{% endblock %}

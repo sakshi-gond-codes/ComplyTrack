@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div>
+        <h1 class="h4 mb-1">Companies</h1>
+        <p class="text-secondary small mb-0">{% if is_analyst_user %}Companies assigned to you.{% else %}All registered companies and their compliance position.{% endif %}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if is_admin_user %}
+        <div class="btn-group btn-group-sm">
+            <a class="btn btn-outline-secondary" href="{% url 'core:export_companies' %}?{{ querystring }}&format=csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+            <a class="btn btn-outline-secondary" href="{% url 'core:export_companies' %}?{{ querystring }}&format=xlsx"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'core:import_data' 'companies' %}"><i class="bi bi-upload me-1"></i>Import</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'companies:create' %}"><i class="bi bi-plus-lg me-1"></i>Add company</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card ct-card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-lg-4"><label class="form-label small text-secondary mb-1">Search</label>{{ form.q }}</div>
+            <div class="col-6 col-md-3 col-lg-2"><label class="form-label small text-secondary mb-1">Industry</label>{{ form.industry }}</div>
+            <div class="col-6 col-md-3 col-lg-2"><label class="form-label small text-secondary mb-1">Status</label>{{ form.status }}</div>
+            <div class="col-6 col-md-3 col-lg-2"><label class="form-label small text-secondary mb-1">Analyst</label>{{ form.analyst }}</div>
+            <div class="col-6 col-md-3 col-lg-2 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+                {% if filters_active %}<a class="btn btn-outline-secondary" href="{% url 'companies:list' %}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card ct-card">
+    <div class="card-header ct-card-head"><h2 class="h6 mb-0">Company list</h2><span class="small text-secondary">{{ result_count }} result{{ result_count|pluralize }}</span></div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 ct-table">
+            <thead><tr>
+                <th>Company</th><th class="d-none d-md-table-cell">Industry</th><th class="d-none d-lg-table-cell">Location</th>
+                <th class="d-none d-lg-table-cell">Analyst</th><th>Status</th><th class="text-center">Open</th><th class="text-center">Overdue</th>
+            </tr></thead>
+            <tbody>
+            {% for company in companies %}
+                <tr>
+                    <td><a class="fw-medium text-decoration-none" href="{{ company.get_absolute_url }}">{{ company.name }}</a>
+                        <div class="small text-secondary">{{ company.registration_number }}</div></td>
+                    <td class="d-none d-md-table-cell small">{{ company.get_industry_display }}</td>
+                    <td class="d-none d-lg-table-cell small">{{ company.state|default:"" }}{% if company.state %}, {% endif %}{{ company.country }}</td>
+                    <td class="d-none d-lg-table-cell small">{{ company.assigned_analyst|default:"—" }}</td>
+                    <td><span class="badge rounded-pill text-bg-{{ company.status_badge }}">{{ company.get_status_display }}</span></td>
+                    <td class="text-center">{{ company.open_count }}</td>
+                    <td class="text-center">{% if company.overdue_count %}<span class="badge text-bg-danger">{{ company.overdue_count }}</span>{% else %}<span class="text-secondary">0</span>{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">{% if filters_active %}{% include "includes/empty_state.html" with icon="bi-search" title="No companies match your filters" %}{% else %}{% include "includes/empty_state.html" with icon="bi-buildings" title="No companies yet" text="Add a company or import a CSV file." %}{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

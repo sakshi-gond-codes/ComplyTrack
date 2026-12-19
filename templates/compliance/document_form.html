@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Upload document{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-xl-8">
+    <div class="ct-page-head"><div><h1 class="h4 mb-1"><i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload document</h1>
+        {% if activity %}<p class="small text-secondary mb-0">For: <a href="{{ activity.get_absolute_url }}">{{ activity }}</a>
+            {% if activity.activity_type.required_document_labels %} &middot; Required: {{ activity.activity_type.required_document_labels|join:", " }}{% endif %}</p>{% endif %}</div></div>
+    <div class="card ct-card"><div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include "includes/form_errors.html" %}
+            <div class="row">
+                {% include "includes/form_field.html" with field=form.name wrapper_class="col-md-8" %}
+                {% include "includes/form_field.html" with field=form.document_type wrapper_class="col-md-4" %}
+                {% include "includes/form_field.html" with field=form.company wrapper_class="col-md-6" %}
+                {% include "includes/form_field.html" with field=form.activity wrapper_class="col-md-6" %}
+                {% include "includes/form_field.html" with field=form.expiry_date wrapper_class="col-md-4" %}
+                {% include "includes/form_field.html" with field=form.file wrapper_class="col-md-8" %}
+            </div>
+            <div class="alert alert-light border small"><i class="bi bi-shield-check me-1"></i>Files are checked by extension <em>and</em> content, stored privately and only downloadable by signed-in users with access. Use fictional documents only.</div>
+            <div class="d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1"></i>Upload</button>
+                <a class="btn btn-outline-secondary" href="{% if activity %}{{ activity.get_absolute_url }}{% else %}{% url 'compliance:document_list' %}{% endif %}">Cancel</a></div>
+        </form>
+    </div></div>
+</div></div>
+{% endblock %}

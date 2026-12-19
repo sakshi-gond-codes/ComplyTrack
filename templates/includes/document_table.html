@@ -1,0 +1,25 @@
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0 ct-table">
+    <thead><tr><th>Document</th>{% if show_company %}<th class="d-none d-md-table-cell">Company</th>{% endif %}<th class="d-none d-lg-table-cell">Activity</th><th>Expiry</th><th class="d-none d-md-table-cell">Uploaded</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for document in documents %}
+        <tr>
+            <td><i class="bi {{ document.icon }} me-1"></i><span class="fw-medium">{{ document.name }}</span>
+                <div class="small text-secondary">{{ document.get_document_type_display }} &middot; {{ document.file_size|filesizeformat }}</div></td>
+            {% if show_company %}<td class="d-none d-md-table-cell small"><a class="text-decoration-none" href="{{ document.company.get_absolute_url }}">{{ document.company.name }}</a></td>{% endif %}
+            <td class="d-none d-lg-table-cell small">{% if document.activity %}<a class="text-decoration-none" href="{{ document.activity.get_absolute_url }}">{{ document.activity.activity_type.name }}</a>{% else %}—{% endif %}</td>
+            <td class="small text-nowrap">{% if document.expiry_date %}
+                <span class="badge {% if document.expiry_state == 'expired' %}text-bg-danger{% elif document.expiry_state == 'expiring' %}text-bg-warning{% else %}text-bg-light border{% endif %}">{{ document.expiry_date|date:"d M Y" }}</span>
+                {% else %}<span class="text-secondary">—</span>{% endif %}</td>
+            <td class="d-none d-md-table-cell small">{{ document.uploaded_at|date:"d M Y" }}<div class="text-secondary">{{ document.uploaded_by|default:"—" }}</div></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'compliance:document_download' document.pk %}" title="Download"><i class="bi bi-download"></i></a>
+                {% if is_admin_user %}<a class="btn btn-sm btn-outline-danger" href="{% url 'compliance:document_delete' document.pk %}" title="Delete"><i class="bi bi-trash"></i></a>{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">{% include "includes/empty_state.html" with icon="bi-folder2" title="No documents uploaded" %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>

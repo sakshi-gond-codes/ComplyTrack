@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}ct-auth-bg{% endblock %}
+{% block auth_content %}
+<div class="container d-flex align-items-center justify-content-center ct-auth-wrap py-4">
+    <div class="row w-100 justify-content-center g-0 ct-auth-card shadow-lg">
+        <div class="col-md-6 ct-auth-side d-none d-md-flex flex-column justify-content-between p-5">
+            <div class="d-flex align-items-center gap-2">
+                <span class="ct-logo"><i class="bi bi-shield-check"></i></span><span class="fs-4 fw-semibold">ComplyTrack</span>
+            </div>
+            <div>
+                <h2 class="h3 fw-semibold">Never miss a compliance deadline.</h2>
+                <p class="opacity-75 mb-4">Track registrations, filings, licence renewals and reviews for every company in one place.</p>
+                <ul class="list-unstyled small opacity-75 mb-0">
+                    <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Automatic overdue &amp; due-today detection</li>
+                    <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Recurring activities and reminders</li>
+                    <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Documents, notes and full audit history</li>
+                </ul>
+            </div>
+            <div class="small opacity-50">Portfolio demo &middot; fictional data only</div>
+        </div>
+        <div class="col-12 col-md-6 bg-body p-4 p-md-5">
+            <h1 class="h4 mb-1">Sign in</h1>
+            <p class="text-secondary small mb-4">Use one of the demo accounts below.</p>
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger small"><i class="bi bi-x-octagon-fill me-1"></i>Incorrect username or password. Please try again.</div>
+            {% endif %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="id_username">Username</label>
+                    <input class="form-control form-control-lg" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="id_password">Password</label>
+                    <input class="form-control form-control-lg" type="password" name="password" id="id_password" autocomplete="current-password" required>
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</button>
+            </form>
+            <div class="ct-demo-box small mt-4">
+                <div class="fw-semibold mb-2"><i class="bi bi-key me-1"></i>Demo accounts</div>
+                <table class="table table-sm table-borderless mb-0 small">
+                    <tr><td><code>admin</code></td><td><code>Admin@12345</code></td><td>Admin</td></tr>
+                    <tr><td><code>analyst1</code></td><td><code>Analyst@12345</code></td><td>Compliance Analyst</td></tr>
+                    <tr><td><code>viewer</code></td><td><code>Viewer@12345</code></td><td>Viewer (read-only)</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

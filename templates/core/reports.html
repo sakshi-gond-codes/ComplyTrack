@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="ct-page-head">
+    <div><h1 class="h4 mb-1">Compliance reports</h1>
+        <p class="text-secondary small mb-0">Activities due between {{ date_from|date:"d M Y" }} and {{ date_to|date:"d M Y" }}.</p></div>
+    {% if can_edit %}
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-success" href="{% url 'core:report_export' %}?from={{ date_from|date:'Y-m-d' }}&to={{ date_to|date:'Y-m-d' }}"><i class="bi bi-file-earmark-excel me-1"></i>Export Excel</a>
+        <a class="btn btn-outline-secondary" href="{% url 'core:report_export' %}?from={{ date_from|date:'Y-m-d' }}&to={{ date_to|date:'Y-m-d' }}&format=csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+    </div>
+    {% endif %}
+</div>
+<div class="card ct-card mb-3"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-6 col-md-3"><label class="form-label small text-secondary mb-1" for="rf">Due from</label><input class="form-control" type="date" id="rf" name="from" value="{{ date_from|date:'Y-m-d' }}"></div>
+        <div class="col-6 col-md-3"><label class="form-label small text-secondary mb-1" for="rt">Due to</label><input class="form-control" type="date" id="rt" name="to" value="{{ date_to|date:'Y-m-d' }}"></div>
+        <div class="col-12 col-md-2"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Update</button></div>
+    </form>
+</div></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card ct-card ct-mini"><span>Completion rate</span><strong>{{ summary.completion_rate }}%</strong>
+        <div class="progress mt-2" role="progressbar" aria-valuenow="{{ summary.completion_rate }}" aria-valuemin="0" aria-valuemax="100" style="height:6px"><div class="progress-bar bg-success" style="width: {{ summary.completion_rate }}%"></div></div>
+        <small class="text-secondary">{{ summary.completed }} of {{ summary.total }} activities</small></div></div>
+    <div class="col-6 col-lg-3"><div class="card ct-card ct-mini"><span>On-time completion</span><strong>{{ summary.on_time_rate }}%</strong><small class="text-secondary">completed on or before due date</small></div></div>
+    <div class="col-6 col-lg-3"><div class="card ct-card ct-mini"><span>Overdue right now</span><strong class="text-danger">{{ summary.overdue_now }}</strong><small class="text-secondary">open and past due date</small></div></div>
+    <div class="col-6 col-lg-3"><div class="card ct-card ct-mini"><span>Due in next 30 days</span><strong class="text-info">{{ summary.upcoming_30 }}</strong><small class="text-secondary">{{ summary.expired }} expired in period</small></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-7"><div class="card ct-card h-100">
+        <div class="card-header ct-card-head"><h2 class="h6 mb-0">Monthly completion trend</h2><span class="small text-secondary">Last 12 months</span></div>
+        <div class="card-body"><div class="ct-chart"><canvas id="reportTrend" role="img" aria-label="Monthly completion trend"></canvas></div></div></div></div>
+    <div class="col-xl-5"><div class="card ct-card h-100">
+        <div class="card-header ct-card-head"><h2 class="h6 mb-0">By category</h2></div>
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0 ct-table">
+            <thead><tr><th>Category</th><th class="text-end">Activities</th><th class="text-end">Completed</th></tr></thead>
+            <tbody>{% for c in categories %}<tr><td>{{ c.name }}</td><td class="text-end">{{ c.total }}</td><td class="text-end">{{ c.completed }}</td></tr>
+            {% empty %}<tr><td colspan="3" class="text-secondary small text-center py-3">No activities in this period.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+
+<div class="card ct-card mb-4">
+    <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-people me-1"></i>Performance by analyst</h2></div>
+    <div class="table-responsive"><table class="table align-middle mb-0 ct-table">
+        <thead><tr><th>Analyst</th><th class="text-end">Assigned</th><th class="text-end">Completed</th><th class="text-end">On time</th><th class="text-end">Overdue now</th><th style="width:28%">Completion</th></tr></thead>
+        <tbody>{% for a in analysts %}<tr><td class="fw-medium">{{ a.name }}</td><td class="text-end">{{ a.assigned }}</td><td class="text-end">{{ a.completed }}</td><td class="text-end">{{ a.on_time }}</td>
+            <td class="text-end">{% if a.overdue_now %}<span class="badge text-bg-danger">{{ a.overdue_now }}</span>{% else %}0{% endif %}</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="progress flex-fill" style="height:6px"><div class="progress-bar" style="width: {{ a.completion_rate }}%"></div></div><span class="small">{{ a.completion_rate }}%</span></div></td></tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-secondary small py-3">No analysts.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-6"><div class="card ct-card h-100">
+        <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-buildings me-1"></i>Activity count by company</h2></div>
+        <div class="table-responsive ct-scroll"><table class="table table-sm align-middle mb-0 ct-table">
+            <thead><tr><th>Company</th><th class="text-end">Total</th><th class="text-end">Open</th><th class="text-end">Overdue</th><th class="text-end">Done</th></tr></thead>
+            <tbody>{% for c in companies %}<tr><td>{{ c.name }}</td><td class="text-end">{{ c.total }}</td><td class="text-end">{{ c.open }}</td>
+                <td class="text-end">{% if c.overdue %}<span class="text-danger fw-semibold">{{ c.overdue }}</span>{% else %}0{% endif %}</td><td class="text-end">{{ c.completed }}</td></tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-secondary small py-3">No activities in this period.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="col-xl-6"><div class="card ct-card h-100">
+        <div class="card-header ct-card-head"><h2 class="h6 mb-0"><i class="bi bi-calendar-week me-1"></i>Upcoming deadlines (30 days)</h2></div>
+        <ul class="list-group list-group-flush ct-scroll">{% for a in upcoming %}
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><div class="min-w-0"><a class="small fw-medium text-decoration-none" href="{{ a.get_absolute_url }}">{{ a.title }}</a><div class="small text-secondary text-truncate">{{ a.company.name }}</div></div>
+                <span class="small text-nowrap">{{ a.due_date|date:"d M" }}</span></li>
+        {% empty %}<li class="list-group-item small text-secondary">No upcoming deadlines.</li>{% endfor %}</ul></div></div>
+</div>
+{{ trend|json_script:"report-trend" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>CT.charts.trend("reportTrend", CT.data("report-trend"));</script>
+{% endblock %}
